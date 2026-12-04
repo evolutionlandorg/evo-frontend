@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import styled from 'styled-components';
 
 const StyledNotFound = styled.div`
@@ -13,7 +15,14 @@ const StyledNotFound = styled.div`
 `;
 
 const NotFound = () => {
-  return <StyledNotFound>Back Home</StyledNotFound>;
+  const { t } = useTranslation();
+
+  return (
+    <StyledNotFound>
+      <h1>404</h1>
+      <Link to='/'>{t('Choose a continent')}</Link>
+    </StyledNotFound>
+  );
 };
 
 export default NotFound;

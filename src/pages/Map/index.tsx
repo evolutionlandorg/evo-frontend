@@ -3,7 +3,7 @@
 
 /* eslint-disable no-param-reassign */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { TileMap, Layer, Coord, RenderOverlayerCallback } from '@evolutionland/lands-tile-map';
 import styled from 'styled-components';
 import useActiveWeb3React from 'hooks/useActiveWeb3React';
@@ -12,6 +12,7 @@ import { useLoadTiles } from 'hooks/useMap';
 import MapDetail from 'pages/Land/mapDetail';
 import { SUPPORTED_LANDS_INDEX } from 'types';
 import { env } from 'config';
+import { SUPPORTED_LANDS, SUPPORTED_LANDS_TYPE } from 'config/continents';
 import { Flex } from 'components';
 import tw from 'twin.macro';
 import { useHistory, useRouteMatch } from 'react-router-dom';
@@ -98,26 +99,19 @@ const selectedStrokeLayer: Layer = (x, y) => (isSelected(x, y) ? { color: '#ff00
 const selectedFillLayer: Layer = (x, y) => (isSelected(x, y) ? { color: '#ff9990', ...atlasLayer(x, y), scale: 1.2 } : null);
 // return isSelected(x, y) ? { color: '#ff9990', scale: 1.2 } : null;
 
-const MapUpdater: React.FC<{ atlasOnChange?: () => void }> = ({ atlasOnChange }) => {
-  const landId = useCurrentLand();
-  const { account } = useActiveWeb3React(landId);
-  const { tiles: tiles1 } = useLoadTiles('1', account);
-  const { tiles: tiles2 } = useLoadTiles('2', account);
-  const { tiles: tiles3 } = useLoadTiles('3', account);
-  const { tiles: tiles4 } = useLoadTiles('4', account);
-  const { tiles: tiles5 } = useLoadTiles('5', account);
+const MapUpdater: React.FC<{ landId: SUPPORTED_LANDS_TYPE; owner: string; atlasOnChange: () => void }> = ({ landId, owner, atlasOnChange }) => {
+  const { tiles } = useLoadTiles(landId, owner);
 
   useEffect(() => {
-    atlas = { ...atlas, ...tiles1, ...tiles2, ...tiles3, ...tiles4, ...tiles5 };
-    atlasOnChange && atlasOnChange();
-  }, [atlasOnChange, tiles1, tiles2, tiles3, tiles4, tiles5]);
-  return <></>;
+    atlas = { ...atlas, ...tiles };
+    atlasOnChange();
+  }, [atlasOnChange, tiles]);
+  return null;
 };
 
 const renderOverlayerCallback: RenderOverlayerCallback = (ctx, width, height, size, pan, nw, se, center) => {
   if (!ctx) return;
   const scale = 1;
-  const keys = Object.keys(initXY);
   const halfSize = scale ? (size * scale) / 2 : size / 2;
   const fontsize = 100 * (size / 14);
   ctx.font = ` 700 ${fontsize}px system-ui`;
@@ -125,20 +119,21 @@ const renderOverlayerCallback: RenderOverlayerCallback = (ctx, width, height, si
   ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
 
-  keys.forEach((value: string) => {
-    const { x, y } = initXY[value as SUPPORTED_LANDS_INDEX];
+  SUPPORTED_LANDS.forEach((landId) => {
+    const { x, y } = initXY[landId];
     const halfWidth = width / 2;
     const halfHeight = height / 2;
     const offsetX = (center.x - x) * size + (pan ? pan.x : 0);
     const offsetY = (y - center.y) * size + (pan ? pan.y : 0);
 
-    ctx.fillText(env[value as SUPPORTED_LANDS_INDEX].NAME, halfWidth - offsetX + halfSize, halfHeight - offsetY + halfSize);
+    ctx.fillText(env[landId].NAME, halfWidth - offsetX + halfSize, halfHeight - offsetY + halfSize);
   });
 };
 
 const Map: React.FC<StateProps> = () => {
   const [selectedTile, setSelectedTile] = useState<AtlasTile>(selected ? getTile(selected.x, selected.y) : null);
   const landId = useCurrentLand();
+  const { account } = useActiveWeb3React(landId);
   const history = useHistory();
   const { url } = useRouteMatch();
   const search = useQuery();
@@ -165,7 +160,7 @@ const Map: React.FC<StateProps> = () => {
     history.push({ pathname: url });
   };
 
-  const atlasOnChangeHandle = () => {
+  const atlasOnChangeHandle = useCallback(() => {
     try {
       const x = parseInt(search.get('x'));
       const y = parseInt(search.get('y'));
@@ -175,12 +170,14 @@ const Map: React.FC<StateProps> = () => {
     } catch (error) {
       console.info('map::atlasOnChangeHandle', error);
     }
-  };
+  }, [search]);
 
   return (
     <Container>
       <TileMap className='atlas' layers={[atlasLayer, selectedStrokeLayer, selectedFillLayer]} x={initalLocation.x} y={initalLocation.y} renderOverlayerCallback={renderOverlayerCallback} onClick={landClickHandle} />
-      <MapUpdater atlasOnChange={atlasOnChangeHandle} />
+      {SUPPORTED_LANDS.map((id) => (
+        <MapUpdater key={id} landId={id} owner={account} atlasOnChange={atlasOnChangeHandle} />
+      ))}
 
       <StyledTipBox>
         <Legend />

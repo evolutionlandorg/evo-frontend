@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import React from 'react';
-import { Box, Flex, LinkExternal, ScaleFlex, ScaleH1, Text } from 'components';
+import { Box, Flex, LinkExternal, ScaleFlex, ScaleH1 } from 'components';
 import { useTranslation } from 'react-i18next';
 import styled from 'styled-components';
 import { BareProps } from 'components/types';
-import { SUPPORTED_LANDS_INDEX } from 'types';
 import { SUPPORTED_LANDS } from 'config/continents';
 import { ContinentItem } from './component';
 
@@ -30,8 +29,6 @@ const StyledLandsBox = styled(ScaleFlex)`
   }
 `;
 
-const isLandActive = (land: SUPPORTED_LANDS_INDEX) => SUPPORTED_LANDS.includes(land);
-
 const Index: React.FC<BareProps> = ({ className }) => {
   const { t } = useTranslation();
 
@@ -44,10 +41,9 @@ const Index: React.FC<BareProps> = ({ className }) => {
         </LinkExternal>
       </StyledHeaderBox>
       <StyledLandsBox>
-        <ContinentItem isActive={isLandActive('1')} landId='1' />
-        <ContinentItem isActive={isLandActive('2')} landId='2' />
-        <ContinentItem isActive={isLandActive('4')} landId='4' />
-        <ContinentItem isActive={isLandActive('5')} landId='5' />
+        {SUPPORTED_LANDS.map((landId) => (
+          <ContinentItem key={landId} landId={landId} />
+        ))}
       </StyledLandsBox>
     </Box>
   );

@@ -37,13 +37,9 @@ const CouncilWrapper = styled.a`
   flex-direction: column;
   border: 1px solid transparent;
 
-  &:not(:nth-of-type(2)):hover {
+  &:hover {
     background: ${({ theme }) => theme.colors.backgroundContent};
     border-color: ${({ theme }) => theme.colors.cardBorder};
-  }
-
-  &:nth-of-type(2) {
-    cursor: not-allowed;
   }
 `;
 const Councils = styled.div`
@@ -149,17 +145,6 @@ const councils = [
     img: '/images/gov/council/atlantis.png',
     text: 'Atlantis Council',
     href: 'https://snapshot.org/#/evolutionlandatlantis.eth'
-  },
-  {
-    img: '/images/gov/council/byzantine.png',
-    text: 'Byzantine Council',
-    // eslint-disable-next-line no-script-url
-    href: 'javascript:void(0);'
-  },
-  {
-    img: '/images/gov/council/columbus.png',
-    text: 'Columbus Council',
-    href: 'https://snapshot.org/#/evolutionlandcolumbus.eth'
   },
   {
     img: '/images/gov/council/dawning.png',

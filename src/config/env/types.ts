@@ -4,7 +4,7 @@
 import { SUPPORTED_LANDS_INDEX } from 'types';
 import { NetworkInfo, FarmStaker } from '../types';
 
-export type EvolutionLandModules = 'THE_GRAPH' | 'RING_TOKENFALLBACK' | 'HELIX_BRIDGE' | 'APOSTLE_ARENA' | 'FARM' | 'DRILL' | 'WALLETTOKENREGISTER' | 'GOV' | 'HARVEST' | 'FURNACE' | 'GOLD_RUSH' | 'XRING_TO_XWRING';
+export type EvolutionLandModules = 'THE_GRAPH' | 'RING_TOKENFALLBACK' | 'APOSTLE_ARENA' | 'FARM' | 'DRILL' | 'WALLETTOKENREGISTER' | 'GOV' | 'HARVEST' | 'FURNACE' | 'GOLD_RUSH' | 'XRING_TO_XWRING';
 
 export interface LandConfig {
   NAME: string;

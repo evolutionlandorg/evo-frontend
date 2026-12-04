@@ -1,0 +1,45 @@
+name: Deploy preview
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 16
+          cache: yarn
+
+      - run: yarn install --frozen-lockfile
+      - run: yarn test --watchAll=false --runInBand
+        env:
+          REACT_APP_CHAIN: mainnet
+      - run: yarn build
+        env:
+          CI: 'false'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm install --global vercel@53.3.2
+      - name: Deploy preview to Vercel
+        working-directory: build
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          cp ../vercel.json .
+          vercel link --yes --team itering --project evo-frontend --token "$VERCEL_TOKEN"
+          url=$(vercel deploy --yes --target=preview --scope itering --token "$VERCEL_TOKEN")
+          echo "[Open preview]($url)" >> "$GITHUB_STEP_SUMMARY"

@@ -24,7 +24,7 @@
   ],
   "rewrites": [
     { "source": "/land", "destination": "/index.html" },
-    { "source": "/land/(.*)", "destination": "/index.html" }
+    { "source": "/land/:landId(1|4|5)/:path*", "destination": "/index.html" }
   ]
 }
 

@@ -32,7 +32,6 @@ const MyInfo: React.FC<Props> = ({ className }) => {
   const kton = LandConfig[extendLandId(landId)]?.tokens?.KTON;
   const resources = getTokenResourceList(landId);
   const supportFarm = getIsSupportByModuleName(landId, 'FARM');
-  const supportHelixBridge = getIsSupportByModuleName(landId, 'HELIX_BRIDGE');
   const supportXRING2XWRING = getIsSupportByModuleName(landId, 'XRING_TO_XWRING');
 
   return (
@@ -40,7 +39,7 @@ const MyInfo: React.FC<Props> = ({ className }) => {
       <StyledContentBox>
         <Row gutter={[20, 20]}>
           <Col span={24} sm={24} lg={kton ? 12 : 24}>
-            <TokenMain bg='collapseHeaderBackground' token={ring} landId={landId} account={account} crosschain={supportHelixBridge} />
+            <TokenMain bg='collapseHeaderBackground' token={ring} landId={landId} account={account} />
           </Col>
           {xring && (
             <Col span={24} sm={24} lg={12}>

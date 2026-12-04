@@ -1,13 +1,24 @@
 // Copyright 2018-2021 evolution.land authors & contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { render, screen } from '@testing-library/react';
-import React from 'react';
+import { matchPath } from 'react-router-dom';
+import routes from './config/routers';
+import { rewrites } from '../vercel.json';
 
-import App from './App';
+const pageFor = (url: string) => routes.find((route) => matchPath(url, route))?.component;
+const servesApp = (url: string) => rewrites.some(({ source }) => matchPath(url, { path: source, exact: true }));
 
-test('renders learn react link', () => {
-  render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+describe.each(['2', '3'])('retired continent %s', (landId) => {
+  test.each(['', '/', '/market/land', '/my/token', '/land/0x123/edit', '/farm/active'])(`blocks direct and in-app access to /land/${landId}%s`, (suffix) => {
+    const url = `/land/${landId}${suffix}`;
+    expect(pageFor(url)).toBe('NotFound/index.tsx');
+    expect(servesApp(url)).toBe(false);
+  });
+});
+
+test.each(['1', '4', '5'])('serves continent %s and its deep links', (landId) => {
+  [`/land/${landId}`, `/land/${landId}/market/land`].forEach((url) => {
+    expect(pageFor(url)).toBe('ContinentLayout/index.tsx');
+    expect(servesApp(url)).toBe(true);
+  });
 });
