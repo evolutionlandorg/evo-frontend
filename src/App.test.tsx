@@ -3,10 +3,10 @@
 
 import { matchPath } from 'react-router-dom';
 import routes from './config/routers';
-import { rewrites } from '../vercel.json';
+import { routes as hostingRoutes } from '../vercel.json';
 
 const pageFor = (url: string) => routes.find((route) => matchPath(url, route))?.component;
-const servesApp = (url: string) => rewrites.some(({ source }) => matchPath(url, { path: source, exact: true }));
+const servesApp = (url: string) => hostingRoutes.some(({ src, dest }) => dest === '/index.html' && new RegExp(src).test(url));
 
 describe.each(['2', '3'])('retired continent %s', (landId) => {
   test.each(['', '/', '/market/land', '/my/token', '/land/0x123/edit', '/farm/active'])(`blocks direct and in-app access to /land/${landId}%s`, (suffix) => {
