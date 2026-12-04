@@ -5,7 +5,7 @@
 import { extendLandId } from 'utils';
 import { LandConfig } from '@evolutionland/evolution-js';
 import { SUPPORTED_LANDS_INDEX } from 'types';
-import { ContinentIndexEnum } from 'config/continents';
+import { ContinentIndexEnum, isSupportedLand } from 'config/continents';
 import env from './env';
 import { NetworkInfo } from './types';
 import { EvolutionLandModules } from './env/types';
@@ -14,8 +14,8 @@ export const getLandTokensConfig = (landId: SUPPORTED_LANDS_INDEX, isProd?: bool
 
 export const CONF_CURRENT_CONTINENT = {
   get index() {
-    const _index = localStorage.getItem('CURRENT_CONTINENT_INDEX');
-    return (_index && (Number(_index) as ContinentIndexEnum)) || ContinentIndexEnum.A;
+    const index = localStorage.getItem('CURRENT_CONTINENT_INDEX');
+    return isSupportedLand(index) ? (Number(index) as ContinentIndexEnum) : ContinentIndexEnum.A;
   },
 
   set index(idx: ContinentIndexEnum) {
@@ -25,6 +25,6 @@ export const CONF_CURRENT_CONTINENT = {
 
 export const getRpcInfoByLandId = (landId: SUPPORTED_LANDS_INDEX): NetworkInfo => env[landId]?.RPC_INFO;
 
-export const getSupportLandByModuleName = (moduleName: EvolutionLandModules) => env.SUPPORTED_MODULE[moduleName];
+export const getSupportLandByModuleName = (moduleName: EvolutionLandModules) => env.SUPPORTED_MODULE[moduleName].filter(isSupportedLand);
 
-export const getIsSupportByModuleName = (landId: SUPPORTED_LANDS_INDEX, moduleName: EvolutionLandModules) => env.SUPPORTED_MODULE[moduleName].includes(landId);
+export const getIsSupportByModuleName = (landId: SUPPORTED_LANDS_INDEX, moduleName: EvolutionLandModules) => getSupportLandByModuleName(moduleName).includes(landId);

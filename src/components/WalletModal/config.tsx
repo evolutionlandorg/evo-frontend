@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { InjectedConnector } from '@web3-react/injected-connector';
-import { TronInjectConnector } from 'utils/troninject-connector';
 import { TalismanConnector } from 'utils/talismanConnector';
 import { SUPPORTED_LANDS_INDEX } from 'types';
+import { isSupportedLand } from 'config/continents';
 import { WalletConnectConnector } from '@web3-react/walletconnect-connector';
 import sample from 'lodash/sample';
 import { CloverConnector } from '@clover-network/clover-connector';
@@ -12,7 +12,6 @@ import { WalletLinkConnector } from '@web3-react/walletlink-connector';
 import { UAuthConnector } from '@uauth/web3-react';
 import Metamask from '../Svg/Icons/Metamask';
 import WalletConnect from '../Svg/Icons/WalletConnect';
-import TronIcon from '../Svg/Icons/Tron';
 import MathWallet from '../Svg/Icons/MathWallet';
 import TokenPocket from '../Svg/Icons/TokenPocket';
 import CloverWallet from '../Svg/Icons/CloverWallet';
@@ -78,12 +77,6 @@ const unstoppableDomainConnector = (network) => {
   return new UAuthConnector(params);
 };
 
-const tronInjectCreator = (network) => {
-  const chainId = parseInt(network.chainId, 16);
-  const injected = new TronInjectConnector({ supportedChainIds: [chainId] });
-  return injected;
-};
-
 const talismanCreator = (network) => {
   const chainId = parseInt(network.chainId, 16);
   return new TalismanConnector({ supportedChainIds: [chainId] });
@@ -97,14 +90,6 @@ const connectors: Config[] = [
     priority: 1,
     supportLand: ['1', '3', '4', '5'],
     creator: injectCreator
-  },
-  {
-    title: 'TronLink',
-    icon: TronIcon,
-    connectorId: ConnectorNames.TronInjectConnect,
-    priority: 2,
-    supportLand: ['2'],
-    creator: tronInjectCreator
   },
   // {
   //   title: 'Trust Wallet',
@@ -190,7 +175,7 @@ const connectors: Config[] = [
   // }
 ];
 
-export const getConnectorsByLandId = (landId: SUPPORTED_LANDS_INDEX): Config[] => connectors.filter((connector) => connector.supportLand.includes(landId));
+export const getConnectorsByLandId = (landId: SUPPORTED_LANDS_INDEX): Config[] => (isSupportedLand(landId) ? connectors.filter((connector) => connector.supportLand.includes(landId)) : []);
 
 export default connectors;
 export const connectorLocalStorageKey = 'connectorIdv2';

@@ -1,9 +1,11 @@
 // Copyright 2018-2021 evolution.land authors & contributors
 // SPDX-License-Identifier: Apache-2.0
 
-export type SUPPORTED_LANDS_TYPE = '1' | '2' | '3' | '4' | '5';
+export const SUPPORTED_LANDS = ['1', '4', '5'] as const;
 
-export const SUPPORTED_LANDS: SUPPORTED_LANDS_TYPE[] = ['1', '2', '4', '5'];
+export type SUPPORTED_LANDS_TYPE = typeof SUPPORTED_LANDS[number];
+
+export const isSupportedLand = (landId: string | number | null) => SUPPORTED_LANDS.some((id) => id === String(landId));
 
 export const SUPPORTED_LANDS_FOR_ROUTER = SUPPORTED_LANDS.join('|');
 

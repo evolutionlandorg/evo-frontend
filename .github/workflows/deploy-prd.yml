@@ -1,31 +1,67 @@
-name: Deploy production
+name: Deploy portal
 
 on:
   push:
-    branches:
-      - 'main'
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
     name: Deploy
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v6
         with:
-          repository: itering/actions
-          path: .github/actions
           persist-credentials: false
-          ssh-key: "${{ secrets.ITERING_ACTIONS_DEPLOY_KEY }}"
 
-      - uses: ./.github/actions/smart-vercel
-        name: Deploy to Vercel
-        id: smart-vercel
+      - uses: actions/setup-node@v6
         with:
-          node_version: "14"
-          script_install: "yarn config set strict-ssl false && yarn install"
-          vercel_token: ${{ secrets.VERCEL_TOKEN }}
-          vercel_group: itering
-          preview_output: true
-          prod_mode: true
+          node-version: 16
+          cache: yarn
+
+      - run: yarn install --frozen-lockfile
+      - run: yarn test --watchAll=false --runInBand
+        env:
+          REACT_APP_CHAIN: mainnet
+      - run: yarn build
+        env:
+          CI: 'false'
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - run: npm install --global vercel@53.3.2
+      - name: Deploy static site to Vercel
+        id: deployment
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TARGET: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+        run: |
+          vercel link --yes --scope itering --project evo-frontend --token "$VERCEL_TOKEN"
+          mkdir -p .vercel/output
+          mv build .vercel/output/static
+          jq '{version: 3, routes}' vercel.json > .vercel/output/config.json
+          url=$(vercel deploy --yes --prebuilt --target="$VERCEL_TARGET" --scope itering --token "$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "[Open $VERCEL_TARGET]($url)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check deployed continent routes
+        env:
+          PORTAL_URL: ${{ steps.deployment.outputs.url }}
+        run: |
+          check_route() {
+            status=$(curl --silent --show-error --retry 2 --max-time 20 --output /dev/null --write-out '%{http_code}' "$PORTAL_URL$1")
+            echo "$1 returned $status (expected $2)"
+            test "$status" = "$2"
+          }
+          check_route /land/1/my/token 200
+          check_route /land/2/my/token 404
+          check_route /land/3/my/token 404
+          check_route /land/4/my/token 200
+          check_route /land/5/my/token 200

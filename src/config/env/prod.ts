@@ -44,7 +44,6 @@ const config = {
   SUPPORTED_MODULE: {
     THE_GRAPH: ['3', '5'],
     RING_TOKENFALLBACK: ['1'],
-    HELIX_BRIDGE: ['1', '3'],
     APOSTLE_ARENA: ['3', '4', '5'],
     FARM: ['3', '4', '5'],
     DRILL: ['1', '3', '4', '5'],

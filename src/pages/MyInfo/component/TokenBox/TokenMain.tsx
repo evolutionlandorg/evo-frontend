@@ -21,7 +21,6 @@ export interface Props extends BareProps {
   bg?: string;
   landId: SUPPORTED_LANDS_INDEX;
   account: string;
-  crosschain?: boolean;
   xringmigration?: boolean;
 }
 
@@ -38,23 +37,13 @@ const StyledTokenBackground = styled.div`
   background: ${({ theme }) => theme.colors.collapseBodyBackground};
 `;
 
-const CrossChainButton: React.FC = () => {
-  const cBridgeUrl = `https://helixbridge.app/`;
-
-  return (
-    <Button as='a' className='flex-1' endIcon={<OpenNewIcon />} scale='sm' target='_blank' rel='noreferrer' href={cBridgeUrl}>
-      Helix Bridge
-    </Button>
-  );
-};
-
 const XRINGMigrationButton: React.FC = () => (
   <Button as='a' className='flex-1' endIcon={<OpenNewIcon />} scale='sm' target='_blank' rel='noreferrer' href='https://token-migration.darwinia.network/'>
     Migration
   </Button>
 );
 
-const TokenMain: React.FC<Props> = ({ className, token, bg, landId, account, crosschain, xringmigration }) => {
+const TokenMain: React.FC<Props> = ({ className, token, bg, landId, account, xringmigration }) => {
   const { t } = useTranslation();
 
   const balance = useTokenBalance(landId, token?.address, account);
@@ -82,7 +71,6 @@ const TokenMain: React.FC<Props> = ({ className, token, bg, landId, account, cro
           <Button scale='sm' className='flex-1' onClick={onClickTransferToken} disabled={!account}>
             {t('Transfer')}
           </Button>
-          {crosschain && <CrossChainButton />}
           {xringmigration && <XRINGMigrationButton />}
         </StyledButtonBox>
       </div>

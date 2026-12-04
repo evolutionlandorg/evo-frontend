@@ -9,6 +9,7 @@ import styled, { useTheme } from 'styled-components';
 import getThemeValue from 'utils/getThemeValue';
 import { ModalBody, ModalCloseButton, ModalContainer, ModalHeader, ModalTitle } from 'components/Modal';
 import { env } from 'config';
+import { SUPPORTED_LANDS } from 'config/continents';
 
 interface Props extends ModalProps {
   history: History;
@@ -33,21 +34,11 @@ const SwitchLandModal: React.FC<Props> = ({ onDismiss = () => null }) => {
       <ModalBody width={['320px', null, '340px']}>
         <WalletWrapper p='24px' maxHeight='453px' overflowY='auto'>
           <Flex className='space-y-3' flexDirection='column'>
-            <Button as='a' variant='secondary' scale='sm' href='/land/1/my/token'>
-              {env[1].NAME} ({env[1].RPC_INFO.chainName})
-            </Button>
-
-            <Button as='a' variant='secondary' scale='sm' href='/land/2/my/token'>
-              {env[2].NAME} ({env[2].RPC_INFO.chainName})
-            </Button>
-
-            <Button as='a' variant='secondary' scale='sm' href='/land/4/my/token'>
-              {env[4].NAME} ({env[4].RPC_INFO.chainName})
-            </Button>
-
-            <Button as='a' variant='secondary' scale='sm' href='/land/5/my/token'>
-              {env[5].NAME} ({env[5].RPC_INFO.chainName})
-            </Button>
+            {SUPPORTED_LANDS.map((landId) => (
+              <Button key={landId} as='a' variant='secondary' scale='sm' href={`/land/${landId}/my/token`}>
+                {env[landId].NAME} ({env[landId].RPC_INFO.chainName})
+              </Button>
+            ))}
           </Flex>
         </WalletWrapper>
         <Box p='24px'>

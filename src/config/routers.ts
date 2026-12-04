@@ -24,6 +24,10 @@ const routers: RoutersState = [
     component: 'ContinentLayout/index.tsx'
   },
   {
+    path: '/land/:landId',
+    component: 'NotFound/index.tsx'
+  },
+  {
     path: '*',
     component: 'index/index.tsx'
   }
